@@ -55,7 +55,7 @@
   </div>
 
   <script>
-    const API_URL = window.location.port === "8000" ? "" : "http://127.0.0.1:8000";
+    const API_URL = window.location.protocol === "file:" ? "http://127.0.0.1:8000" : "";
     const form = document.getElementById("studentForm");
     const msg = document.getElementById("message");
     let studentsList = [];
@@ -65,7 +65,6 @@
       msg.textContent = text;
     }
 
-    // READ: Get all students from FastAPI
     async function loadStudents() {
       const res = await fetch(`${API_URL}/students`);
       studentsList = await res.json();
@@ -91,7 +90,6 @@
       `).join("");
     }
 
-    // CREATE or UPDATE: Send form data to FastAPI
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const id = document.getElementById("studentId").value;
@@ -121,7 +119,6 @@
       loadStudents();
     });
 
-    // Fill form for editing
     function editStudent(id) {
       const student = studentsList.find((s) => s.id === id);
       if (!student) return;
@@ -134,7 +131,6 @@
       document.getElementById("cancelBtn").style.display = "inline-block";
     }
 
-    // DELETE: Remove a student from FastAPI
     async function deleteStudent(id) {
       const res = await fetch(`${API_URL}/students/${id}`, { method: "DELETE" });
       if (res.ok) {

@@ -9,7 +9,6 @@ from pydantic import BaseModel
 
 app = FastAPI(title="Simple Student CRUD API")
 
-# Allow frontend (even if opened from another port) to call this backend
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -55,7 +54,6 @@ def home():
     return FileResponse(Path(__file__).parent / "index.html")
 
 
-# READ all students
 @app.get("/students")
 def get_students():
     init_db()
@@ -64,7 +62,6 @@ def get_students():
     return [dict(row) for row in rows]
 
 
-# CREATE a student
 @app.post("/students", status_code=201)
 def create_student(student: Student):
     init_db()
@@ -77,7 +74,6 @@ def create_student(student: Student):
     return dict(row)
 
 
-# UPDATE a student
 @app.put("/students/{student_id}")
 def update_student(student_id: int, student: Student):
     init_db()
@@ -92,7 +88,6 @@ def update_student(student_id: int, student: Student):
     return dict(row)
 
 
-# DELETE a student
 @app.delete("/students/{student_id}")
 def delete_student(student_id: int):
     init_db()
