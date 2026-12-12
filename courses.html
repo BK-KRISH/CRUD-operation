@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduFlow · Courses</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div id="navbarMount"></div>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h2>Courses Breakdown</h2>
+        <p>Enrollment distribution and average age across all courses.</p>
+      </div>
+      <a href="/add" class="btn btn-primary">+ Enroll Student</a>
+    </div>
+
+    <section id="coursesGrid" class="course-grid"></section>
+  </main>
+
+  <script src="/static/app.js"></script>
+  <script>
+    renderNavbar("courses");
+
+    (async function init() {
+      const students = await fetchStudents();
+      const grid = document.getElementById("coursesGrid");
+
+      if (!students.length) {
+        grid.innerHTML = `
+          <div class="card" style="grid-column:1/-1;">
+            <div class="empty-state">
+              <h3>No courses yet</h3>
+              <p>Add a student to see course analytics here.</p>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const grouped = {};
+      for (const s of students) {
+        const key = s.course.trim();
+        if (!grouped[key]) grouped[key] = [];
+        grouped[key].push(s);
+      }
+
+      const total = students.length;
+      grid.innerHTML = Object.entries(grouped)
+        .sort((a, b) => b[1].length - a[1].length)
+        .map(([course, list]) => {
+          const pct = Math.round((list.length / total) * 100);
+          const avgAge = (list.reduce((sum, s) => sum + Number(s.age), 0) / list.length).toFixed(1);
+          const pill = getCoursePill(course);
+          return `
+            <div class="course-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <span class="course-pill" style="background:${pill.bg}; color:${pill.text}; font-size:0.86rem;">${escapeHtml(course)}</span>
+                <strong style="font-size:1.1rem;">${list.length}</strong>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width:${pct}%; background:${pill.text};"></div>
+              </div>
+              <div style="display:flex; justify-content:space-between; font-size:0.84rem; color:var(--muted); margin-bottom:14px;">
+                <span>${pct}% of students</span>
+                <span>Avg Age: ${avgAge}</span>
+              </div>
+              <a href="/directory?course=${encodeURIComponent(course)}" class="btn btn-secondary btn-sm" style="width:100%;">View Students →</a>
+            </div>
+          `;
+        }).join("");
+    })();
+  </script>
+</body>
+</html>

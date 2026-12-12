@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduFlow · Add / Edit Student</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div id="navbarMount"></div>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h2 id="pageTitle">Add New Student</h2>
+        <p id="pageSubtitle">Fill out the details below to enroll a student.</p>
+      </div>
+      <a href="/directory" class="btn btn-secondary">← Back to Directory</a>
+    </div>
+
+    <section class="card form-card">
+      <div class="card-header">
+        <h3 id="cardHeading">Student Details</h3>
+      </div>
+      <div class="card-body">
+        <form id="studentForm">
+          <input type="hidden" id="studentId" />
+          <div class="form-group">
+            <label for="name">Full Name</label>
+            <input type="text" id="name" class="input" placeholder="e.g. Aarav Sharma" required />
+          </div>
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" class="input" placeholder="e.g. aarav@university.edu" required />
+          </div>
+          <div class="form-group">
+            <label for="course">Course</label>
+            <input type="text" id="course" class="input" placeholder="e.g. Computer Science" required />
+          </div>
+          <div class="form-group">
+            <label for="age">Age</label>
+            <input type="number" id="age" class="input" placeholder="e.g. 20" min="1" max="100" required />
+          </div>
+          <div style="display:flex; gap:10px; margin-top:8px;">
+            <button type="submit" id="submitBtn" class="btn btn-primary" style="flex:1;">+ Save Student</button>
+            <a href="/directory" class="btn btn-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+  <script>
+    renderNavbar("add");
+
+    const params = new URLSearchParams(window.location.search);
+    const editId = params.get("id");
+
+    (async function init() {
+      // Ping backend for online status
+      await fetchStudents();
+
+      if (editId) {
+        document.getElementById("pageTitle").textContent = "Edit Student";
+        document.getElementById("pageSubtitle").textContent = `Updating record #${editId}`;
+        document.getElementById("cardHeading").textContent = "Update Student Details";
+        document.getElementById("submitBtn").textContent = "Update Student";
+
+        const res = await fetch(`${API_URL}/students/${editId}`);
+        if (res.ok) {
+          const s = await res.json();
+          document.getElementById("studentId").value = s.id;
+          document.getElementById("name").value = s.name;
+          document.getElementById("email").value = s.email;
+          document.getElementById("course").value = s.course;
+          document.getElementById("age").value = s.age;
+        } else {
+          showToast("Student not found.", "error");
+        }
+      }
+    })();
+
+    document.getElementById("studentForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("studentId").value;
+      const payload = {
+        name: document.getElementById("name").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        course: document.getElementById("course").value.trim(),
+        age: Number(document.getElementById("age").value),
+      };
+
+      const url = id ? `${API_URL}/students/${id}` : `${API_URL}/students`;
+      const method = id ? "PUT" : "POST";
+
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      if (res.ok) {
+        window.location.href = "/directory?saved=1";
+      } else {
+        showToast("Failed to save student.", "error");
+      }
+    });
+  </script>
+</body>
+</html>

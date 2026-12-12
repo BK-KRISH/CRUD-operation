@@ -11,10 +11,14 @@ def client(tmp_path, monkeypatch):
         yield test_client
 
 
-def test_frontend_route(client: TestClient):
-    res = client.get("/")
-    assert res.status_code == 200
-    assert "Student Management App" in res.text
+def test_page_routes_and_static_assets(client: TestClient):
+    for route in ["/", "/directory", "/add", "/courses"]:
+        res = client.get(route)
+        assert res.status_code == 200
+        assert "EduFlow" in res.text
+
+    assert client.get("/static/styles.css").status_code == 200
+    assert client.get("/static/app.js").status_code == 200
 
 
 def test_crud_operations(client: TestClient):
@@ -28,10 +32,14 @@ def test_crud_operations(client: TestClient):
     student_id = student["id"]
     assert student["name"] == "Aarav"
 
-    # Read
+    # Read all & single
     list_res = client.get("/students")
     assert list_res.status_code == 200
     assert len(list_res.json()) == 1
+
+    single_res = client.get(f"/students/{student_id}")
+    assert single_res.status_code == 200
+    assert single_res.json()["name"] == "Aarav"
 
     # Update
     update_res = client.put(
@@ -49,5 +57,5 @@ def test_crud_operations(client: TestClient):
 
 
 def test_missing_student_returns_404(client: TestClient):
-    res = client.delete("/students/999")
-    assert res.status_code == 404
+    assert client.get("/students/999").status_code == 404
+    assert client.delete("/students/999").status_code == 404
